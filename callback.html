@@ -14,6 +14,10 @@
   h1 { font-size: 1.6rem; margin: 0 0 8px; }
   p { color: var(--muted); }
   a { color: var(--accent); }
+  textarea { width: 100%; box-sizing: border-box; font: 14px/1.4 ui-monospace, Consolas, monospace; padding: 10px;
+    border-radius: 6px; border: 1px solid #8c959f; background: transparent; color: var(--text); resize: none; }
+  button { margin-top: 10px; font: inherit; padding: 8px 18px; border-radius: 6px; border: 0; background: #1f883d;
+    color: #fff; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -21,20 +25,56 @@
   <h1 id="title">Finishing QuickBooks sign-in…</h1>
   <p id="msg">Handing the sign-in back to the connector running on this computer.</p>
   <p id="manual" hidden>If nothing happens, <a id="continue" href="#">click here to continue</a>.</p>
+  <div id="client" hidden>
+    <textarea id="code" rows="5" readonly></textarea>
+    <button id="copy" type="button">Copy code</button>
+  </div>
 </main>
 <script>
   // Intuit requires an HTTPS redirect URI for production apps, but the connector
-  // listens on this computer at http://localhost:3000/callback. This page only passes
-  // Intuit's response (code, state, realmId or error) on to that local address.
-  // It sends nothing anywhere else. The code is useless without the app's client
-  // secret, which never leaves the user's computer.
+  // listens on the accountant's computer at http://localhost:3000/callback.
+  //  - Accountant sign-in: this page passes Intuit's response (code, state, realmId or
+  //    error) on to that local address.
+  //  - Client authorization link (state starts with "client-"): the client is on their
+  //    own computer, so the page shows a one-time code for them to send to the accountant.
+  // The page sends nothing anywhere itself. The code is useless without the app's client
+  // secret, which never leaves the accountant's computer.
   (function () {
     var LOCAL_CALLBACK = 'http://localhost:3000/callback';
     var params = new URLSearchParams(window.location.search);
+    var $ = function (id) { return document.getElementById(id); };
     if (!(params.has('code') || params.has('error')) || !params.has('state')) {
-      document.getElementById('title').textContent = 'Nothing to do here';
-      document.getElementById('msg').innerHTML =
+      $('title').textContent = 'Nothing to do here';
+      $('msg').innerHTML =
         'This page is only used during QuickBooks sign-in. See <a href="connect.html">how to connect</a>.';
+      return;
+    }
+
+    if (params.get('state').indexOf('client-') === 0) {
+      // Remove the code from the address bar and browser history.
+      history.replaceState(null, '', window.location.pathname);
+      if (params.has('error') || !params.has('code') || !params.has('realmId')) {
+        $('title').textContent = 'Connection not completed';
+        $('msg').textContent = 'QuickBooks did not approve the connection (' + (params.get('error') || 'missing data') +
+          '). You can close this tab, or open the link again to retry.';
+        return;
+      }
+      var json = JSON.stringify({ c: params.get('code'), r: params.get('realmId'), s: params.get('state') });
+      var b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      $('title').textContent = 'Almost done: send this code to your accountant';
+      $('msg').textContent = 'You approved the connection. Copy the code below and send it to your accountant now. ' +
+        'It only works for a few minutes. If it expires, just open the same link again for a new code.';
+      $('code').value = 'QBO1.' + b64;
+      $('client').hidden = false;
+      $('code').addEventListener('focus', function () { this.select(); });
+      $('copy').addEventListener('click', function () {
+        var btn = this;
+        var done = function () { btn.textContent = 'Copied ✓'; };
+        if (navigator.clipboard) navigator.clipboard.writeText($('code').value).then(done, function () {
+          $('code').select(); document.execCommand('copy'); done();
+        });
+        else { $('code').select(); document.execCommand('copy'); done(); }
+      });
       return;
     }
     var target = LOCAL_CALLBACK + window.location.search;

@@ -20,18 +20,39 @@
 <body>
 <main>
   <h1>Privacy Policy</h1>
-  <p class="meta">Christian William Moreno, CPA QuickBooks Connector · Effective December 2, 2026</p>
+  <p class="meta">Christian William Moreno, CPA QuickBooks Connector · Effective December 3, 2026</p>
 
   <p>This policy explains how the Christian William Moreno, CPA QuickBooks Connector (the “App”) accesses, uses and
   protects data from QuickBooks Online. The App is a private, internal tool operated by Christian William Moreno, CPA
-  (“we”, “us”). It is not offered to the public.</p>
+  (“we”, “us”), an accounting practice. It is not offered to the public.</p>
 
   <h2>1. What the App does</h2>
   <p>The App runs on a computer controlled by us and connects Claude Desktop, an AI assistant made by
-  Anthropic, to our own QuickBooks Online company. It lets an authorized user ask questions about the books
-  (for example, run a profit and loss report) and, when the user asks and approves it, record transactions.</p>
+  Anthropic, to QuickBooks Online companies: our own company and the companies of accounting clients who
+  have given us permission (“Clients”). It lets an authorized user ask questions about a connected company’s
+  books (for example, run a profit and loss report) and, when the user asks and approves it, record
+  transactions in that company.</p>
+
+  <h2>Client companies</h2>
+  <ul>
+    <li><strong>Permission first.</strong> We connect the App to a Client’s QuickBooks company only with that
+    Client’s permission. Access is approved through Intuit’s own sign-in, either by us using the accountant
+    access the Client granted us in QuickBooks, or by the Client through an authorization link we send them.
+    Clients never share their QuickBooks password with us.</li>
+    <li><strong>Purpose.</strong> We use a Client’s data only to provide accounting, bookkeeping and advisory
+    services to that Client. Each company is kept separate: the App works on one company per request, and
+    one Client’s data is never used for another Client.</li>
+    <li><strong>Confidentiality.</strong> Client data is handled under the confidentiality obligations that
+    apply to our accounting practice. Because the App uses an AI assistant, a Client’s data is processed by
+    Anthropic when we ask Claude about that Client’s books (see sections 3 and 5). We obtain any Client consent
+    required for that, including consent required by law for tax return information.</li>
+    <li><strong>Authorization codes.</strong> When a Client approves access through an authorization link, our
+    connection page shows them a one-time code to send to us. The code expires within minutes and cannot be
+    used without the App’s credentials, which stay on our computer. The page does not store or transmit it.</li>
+  </ul>
 
   <h2>2. Data the App accesses</h2>
+  <p>The same data is accessed for our own company and for each connected Client company.</p>
   <p>After an authorized user signs in with Intuit and approves access, the App uses Intuit’s QuickBooks
   Online Accounting API (scope <code>com.intuit.quickbooks.accounting</code>) to read and write:</p>
   <ul>
@@ -42,7 +63,7 @@
     <li>Financial reports (profit and loss, balance sheet, cash flow, aging reports)</li>
   </ul>
   <p>The App does not access payroll, bank login credentials, payment card numbers or any data outside the
-  connected QuickBooks company.</p>
+  connected QuickBooks companies.</p>
 
   <h2>3. How data is used</h2>
   <ul>
@@ -60,8 +81,8 @@
 
   <h2>4. Storage and security</h2>
   <ul>
-    <li><strong>Tokens:</strong> the OAuth access and refresh tokens issued by Intuit are stored only in a
-    local file on our computer. They are never sent anywhere except to Intuit.</li>
+    <li><strong>Tokens:</strong> the OAuth access and refresh tokens issued by Intuit for each connected
+    company are stored only in a local file on our computer. They are never sent anywhere except to Intuit.</li>
     <li><strong>Accounting data:</strong> the App does not keep a database or copy of QuickBooks data. Data
     is fetched when needed and passed to Claude Desktop.</li>
     <li><strong>Logs:</strong> the App writes an activity log on the local computer (Claude Desktop’s log
@@ -83,11 +104,12 @@
   advertising code.</p>
 
   <h2>6. Retention and disconnecting</h2>
-  <p>Access can be ended at any time by either of these:</p>
+  <p>Access to a company can be ended at any time by any of these:</p>
   <ul>
-    <li>In QuickBooks Online, go to <em>Settings → Manage apps</em> (or <em>Apps → My apps</em>) and
-    disconnect the App, which revokes its tokens.</li>
-    <li>Deleting the local token file, after which the App can no longer access QuickBooks until someone
+    <li>In that company’s QuickBooks Online, go to <em>Settings → Manage apps</em> (or <em>Apps → My apps</em>)
+    and disconnect the App, which revokes its tokens. Clients can do this themselves at any time.</li>
+    <li>A Client asking us to disconnect: we then delete that company’s saved sign-in from our computer.</li>
+    <li>Deleting the local token file, after which the App can no longer access any company until someone
     signs in again.</li>
   </ul>
   <p>Disconnecting does not change data already stored in QuickBooks. Local logs can be deleted at any
